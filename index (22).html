@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Вход через Telegram</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #1c1c1e;
+    --card-bg: #f4f4f6;
+    --accent: #2AABEE;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #17212b;
+      --fg: #e8e8e8;
+      --card-bg: #1e2733;
+      --accent: #4ea4e0;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #17212b;
+    --fg: #e8e8e8;
+    --card-bg: #1e2733;
+    --accent: #4ea4e0;
+  }
+  html, body {
+    height: 100%;
+    margin: 0;
+  }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .card {
+    background: var(--card-bg);
+    border-radius: 16px;
+    padding: 40px 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div id="widget-container"></div>
+    <pre id="result" style="white-space:pre-wrap;word-break:break-all;color:var(--fg);font-size:13px;"></pre>
+    <button id="switch-account-btn" type="button" style="
+        display:none;
+        background:none;
+        border:none;
+        color:var(--accent);
+        font-size:14px;
+        cursor:pointer;
+        padding:4px;">
+      Войти под другим аккаунтом
+    </button>
+
+    <script>
+      // Официальный способ получить данные без сервера: callback-функция data-onauth.
+      // Telegram вызовет её сам с объектом пользователя после успешного входа.
+      function onTelegramAuth(user) {
+        document.getElementById('result').textContent =
+          'Вы вошли как: ' + JSON.stringify(user, null, 2);
+        document.getElementById('widget-container').style.display = 'none';
+        document.getElementById('switch-account-btn').style.display = 'inline-block';
+      }
+
+      // Виджет Telegram не умеет сам "переключать" аккаунт — он просто пересоздаётся,
+      // и подтверждение входа снова уходит в приложение Telegram, где можно
+      // подтвердить его с другого аккаунта, если их несколько.
+      function renderTelegramWidget() {
+        const container = document.getElementById('widget-container');
+        container.innerHTML = '';
+        container.style.display = 'block';
+
+        const script = document.createElement('script');
+        script.async = true;
+        script.src = 'https://telegram.org/js/telegram-widget.js?22';
+        script.setAttribute('data-telegram-login', 'SentGramm_bot');
+        script.setAttribute('data-size', 'large');
+        script.setAttribute('data-radius', '12');
+        script.setAttribute('data-request-access', 'write');
+        script.setAttribute('data-userpic', 'true');
+        script.setAttribute('data-onauth', 'onTelegramAuth(user)');
+        container.appendChild(script);
+      }
+
+      document.getElementById('switch-account-btn').addEventListener('click', () => {
+        document.getElementById('result').textContent = '';
+        document.getElementById('switch-account-btn').style.display = 'none';
+        renderTelegramWidget();
+      });
+
+      renderTelegramWidget();
+    </script>
+  </div>
+</body>
+</html>
